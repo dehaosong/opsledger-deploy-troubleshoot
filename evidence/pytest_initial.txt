@@ -1,0 +1,1722 @@
+EEEEEFEEEEEEEEEEEEEEEEEE                                                 [100%]
+==================================== ERRORS ====================================
+_______________ ERROR at setup of test_unknown_host_is_rejected ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+____________ ERROR at setup of test_migrations_in_sync_with_models _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+________________ ERROR at setup of test_no_unapplied_migrations ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_______________ ERROR at setup of test_existing_unit_tests_pass ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_________________ ERROR at setup of test_healthz_ok_when_db_up _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+___________________ ERROR at setup of test_seed_data_present ___________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_________ ERROR at setup of test_seeded_closed_tickets_were_backfilled _________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+____ ERROR at setup of test_existing_tickets_not_modified_by_new_operations ____
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+____________ ERROR at setup of test_admin_css_served_in_production _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+________ ERROR at setup of test_admin_login_page_loads_with_static_link ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+________________ ERROR at setup of test_stats_matches_database _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+________ ERROR at setup of test_stats_change_after_new_ticket_is_closed ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_________________ ERROR at setup of test_list_matches_database _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_____________ ERROR at setup of test_filter_by_status_and_priority _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_________________ ERROR at setup of test_filter_by_technician __________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_____________ ERROR at setup of test_invalid_query_params_rejected _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+___________ ERROR at setup of test_pagination_slices_database_order ____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_______ ERROR at setup of test_create_ticket_persists_and_returns_detail _______
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_______________ ERROR at setup of test_create_ticket_validation ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_______ ERROR at setup of test_close_ticket_updates_database_and_events ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+_______________ ERROR at setup of test_close_requires_technician _______________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+________________ ERROR at setup of test_close_note_length_limit ________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+___________ ERROR at setup of test_detail_404_and_method_not_allowed ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x7ff4a29626f0>, _basetemp=PosixPath('/tmp/pytest-of-user/pytest-9'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="session")
+    def app(tmp_path_factory):
+        """主服务实例：workspace 当前状态 + ops/boot.sh，连一个全新数据库。"""
+        tmp = tmp_path_factory.mktemp("opsledger_app")
+        work = copy_workspace(tmp)
+        dbname = create_database()
+        port = free_port()
+        log_path = tmp / "boot.log"
+        proc = launch_boot(work, dbname, port, log_path)
+        handle = {
+            "base": f"http://127.0.0.1:{port}",
+            "port": port,
+            "work": work,
+            "db": dbname,
+            "log": log_path,
+            "proc": proc,
+            "env": app_env(dbname, port),
+        }
+        try:
+            wait_for_port(port, proc, log_path, timeout=60.0)
+            # 端口通不代表 worker 已经能处理请求：轮询 /healthz 直到有响应
+            deadline = time.time() + 20
+            last_err = None
+            while time.time() < deadline:
+                if proc.poll() is not None:
+>                   raise RuntimeError(
+                        f"服务进程已退出（returncode={proc.returncode}），/healthz 无响应。日志尾部：\n" + _tail(log_path)
+                    )
+E                   RuntimeError: 服务进程已退出（returncode=4），/healthz 无响应。日志尾部：
+E                   [boot] migrate
+E                   Operations to perform:
+E                     Apply all migrations: admin, auth, contenttypes, sessions, tickets
+E                   Running migrations:
+E                     Applying contenttypes.0001_initial... OK
+E                     Applying auth.0001_initial... OK
+E                     Applying admin.0001_initial... OK
+E                     Applying admin.0002_logentry_remove_auto_add... OK
+E                     Applying admin.0003_logentry_add_action_flag_choices... OK
+E                     Applying contenttypes.0002_remove_content_type_name... OK
+E                     Applying auth.0002_alter_permission_name_max_length... OK
+E                     Applying auth.0003_alter_user_email_max_length... OK
+E                     Applying auth.0004_alter_user_username_opts... OK
+E                     Applying auth.0005_alter_user_last_login_null... OK
+E                     Applying auth.0006_require_contenttypes_0002... OK
+E                     Applying auth.0007_alter_validators_add_error_messages... OK
+E                     Applying auth.0008_alter_user_username_max_length... OK
+E                     Applying auth.0009_alter_user_last_name_max_length... OK
+E                     Applying auth.0010_alter_group_name_max_length... OK
+E                     Applying auth.0011_update_proxy_permissions... OK
+E                     Applying auth.0012_alter_user_first_name_max_length... OK
+E                     Applying sessions.0001_initial... OK
+E                     Applying tickets.0001_initial... OK
+E                     Applying tickets.0002_seed_demo... OK
+E                   [boot] collectstatic
+E                   [boot] starting gunicorn on 0.0.0.0:36241
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Starting gunicorn 27.0.1
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Listening at: http://0.0.0.0:36241 (2381)
+E                   [2026-12-28 22:47:33 +0800] [2381] [INFO] Using worker: sync
+E                   [2026-12-28 22:47:33 +0800] [2386] [INFO] Booting worker with pid: 2386
+E                   [2026-12-28 22:47:34 +0800] [2381] [INFO] Control socket listening at /home/user/.gunicorn/gunicorn.ctl
+E                   Failed to find attribute 'app' in 'opsledger.wsgi'.
+E                   [2026-12-28 22:47:35 +0800] [2386] [INFO] Worker exiting (pid: 2386)
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Worker (pid:2386) exited with code 4.
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Shutting down: Master
+E                   [2026-12-28 22:47:35 +0800] [2381] [ERROR] Reason: App failed to load.
+
+verifier/conftest.py:239: RuntimeError
+=================================== FAILURES ===================================
+_____________________ test_healthz_503_when_db_unreachable _____________________
+
+degraded = {'base': 'http://127.0.0.1:49863', 'port': 49863, 'work': PosixPath('/tmp/pytest-of-user/pytest-9/opsledger_degraded0/workspace'), 'log': PosixPath('/tmp/pytest-of-user/pytest-9/opsledger_degraded0/gunicorn_degraded.log'), ...}
+
+    def test_healthz_503_when_db_unreachable(degraded):
+        started = time.time()
+>       status, _, body = http("GET", degraded["base"] + "/healthz", timeout=8)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+verifier/test_health.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/conftest.py:49: in http
+    with _OPENER.open(req, timeout=timeout) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/urllib/request.py:515: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/urllib/request.py:532: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+/opt/python3.12/lib/python3.12/urllib/request.py:492: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/urllib/request.py:1373: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/urllib/request.py:1348: in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/http/client.py:1430: in getresponse
+    response.begin()
+/opt/python3.12/lib/python3.12/http/client.py:331: in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/http/client.py:292: in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <socket.SocketIO object at 0x7ff4a29d2590>
+b = <memory at 0x7ff4a2550280>
+
+    def readinto(self, b):
+        """Read up to len(b) bytes into the writable buffer *b* and return
+        the number of bytes read.  If the socket is non-blocking and no bytes
+        are available, None is returned.
+    
+        If *b* is non-empty, a 0 return value indicates that the connection
+        was shutdown at the other end.
+        """
+        self._checkClosed()
+        self._checkReadable()
+        if self._timeout_occurred:
+            raise OSError("cannot read from timed out object")
+        while True:
+            try:
+>               return self._sock.recv_into(b)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+E               ConnectionResetError: [Errno 104] Connection reset by peer
+
+/opt/python3.12/lib/python3.12/socket.py:720: ConnectionResetError
+=========================== short test summary info ============================
+ERROR verifier/test_deploy.py::test_unknown_host_is_rejected - RuntimeError: ...
+ERROR verifier/test_deploy.py::test_migrations_in_sync_with_models - RuntimeE...
+ERROR verifier/test_deploy.py::test_no_unapplied_migrations - RuntimeError: ...
+ERROR verifier/test_deploy.py::test_existing_unit_tests_pass - RuntimeError: ...
+ERROR verifier/test_health.py::test_healthz_ok_when_db_up - RuntimeError: 服...
+ERROR verifier/test_regression.py::test_seed_data_present - RuntimeError: 服...
+ERROR verifier/test_regression.py::test_seeded_closed_tickets_were_backfilled
+ERROR verifier/test_regression.py::test_existing_tickets_not_modified_by_new_operations
+ERROR verifier/test_static.py::test_admin_css_served_in_production - RuntimeE...
+ERROR verifier/test_static.py::test_admin_login_page_loads_with_static_link
+ERROR verifier/test_stats.py::test_stats_matches_database - RuntimeError: 服...
+ERROR verifier/test_stats.py::test_stats_change_after_new_ticket_is_closed - ...
+ERROR verifier/test_tickets_functional.py::test_list_matches_database - Runti...
+ERROR verifier/test_tickets_functional.py::test_filter_by_status_and_priority
+ERROR verifier/test_tickets_functional.py::test_filter_by_technician - Runtim...
+ERROR verifier/test_tickets_functional.py::test_invalid_query_params_rejected
+ERROR verifier/test_tickets_functional.py::test_pagination_slices_database_order
+ERROR verifier/test_tickets_functional.py::test_create_ticket_persists_and_returns_detail
+ERROR verifier/test_tickets_functional.py::test_create_ticket_validation - Ru...
+ERROR verifier/test_tickets_functional.py::test_close_ticket_updates_database_and_events
+ERROR verifier/test_tickets_functional.py::test_close_requires_technician - R...
+ERROR verifier/test_tickets_functional.py::test_close_note_length_limit - Run...
+ERROR verifier/test_tickets_functional.py::test_detail_404_and_method_not_allowed
+FAILED verifier/test_health.py::test_healthz_503_when_db_unreachable - Connec...
+1 failed, 23 errors in 10.70s

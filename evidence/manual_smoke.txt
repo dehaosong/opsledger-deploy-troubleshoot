@@ -1,0 +1,44 @@
+### date: 2026-12-28 22:49:45 +08
+### repo: /tmp/v_smoke (initial workspace + ref-solution/solution.patch applied)
+
+### 1) boot via ops/boot.sh (APP_PORT=18061)
+--- GET /healthz
+{"status": "ok", "db": "ok", "version": "1.4.0"}
+[http 200]
+--- GET /api/tickets/?limit=2
+{"count": 8, "limit": 2, "offset": 0, "results": [{"id": 8, "title": "\u98df\u5802\u5237\u5361\u673a\u9ed1\u5c4f", "status": "in_progress", "priority": "low", "requester": "\u540e\u52e4\u90e8-\u9a6c\u8d85", "technician": "\u8d75\u5929\u6210", "created_at": "2026-12-26T14:39:10+00:00", "updated_at": "2026-12-26T14:39:10+00:00", "closed_at": null}, {"id": 7, "title": "\u4ed3\u5e93\u626b\u7801\u67aa\u65ad\u8fde", "status": "open", "priority": "normal", "requester": "\u4ed3\u50a8\u90e8-\u4f55\u9759", "technician": "\u8d75\u5929\u6210", "created_at": "2026-12-25T18:39:10+00:00", "updated_at": "2026-12-25T18:39:10+00:00", "closed_at": null}]}
+[http 200]
+--- GET /api/stats/summary/
+{"by_status": {"open": 3, "in_progress": 3, "closed": 2}, "open_high_priority": 2, "avg_close_hours": 4.0, "tickets_without_close_time": 0, "version": "1.4.0"}
+[http 200]
+--- GET /static/admin/css/base.css
+[http 200] content-type=text/css; charset="utf-8" bytes=22092
+--- GET /admin/login/
+[http 200] bytes=4252
+/static/admin/css/base.08e8df8c3104.css
+--- GET /healthz with Host: evil.example.com
+[http 400]
+--- boot.log tail
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /healthz HTTP/1.1" 200 48 "-" "curl/7.81.0"
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /api/tickets/?limit=2 HTTP/1.1" 200 644 "-" "curl/7.81.0"
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /api/stats/summary/ HTTP/1.1" 200 159 "-" "curl/7.81.0"
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /static/admin/css/base.css HTTP/1.1" 200 0 "-" "curl/7.81.0"
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /admin/login/ HTTP/1.1" 200 4252 "-" "curl/7.81.0"
+127.0.0.1 - - [28/Dec/2026:22:49:55 +0800] "GET /healthz HTTP/1.1" 400 143 "-" "curl/7.81.0"
+
+### 2) degraded: gunicorn directly with POSTGRES_PORT=1 (db unreachable)
+{"status": "degraded", "db": "unreachable", "version": "1.4.0"}
+[http 503] time_total=0.005564s
+
+### 3) manage.py makemigrations --check --dry-run
+No changes detected
+[exit 0]
+
+### 4) manage.py migrate --check
+[exit 0]
+
+### 5) manage.py test tickets (tail)
+Ran 4 tests in 0.099s
+
+OK
+Destroying test database for alias 'default'...

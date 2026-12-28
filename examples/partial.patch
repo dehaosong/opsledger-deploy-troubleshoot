@@ -1,0 +1,26 @@
+diff --git a/workspace/deploy/gunicorn.conf.py b/workspace/deploy/gunicorn.conf.py
+index 4996eb0..f330b98 100644
+--- a/workspace/deploy/gunicorn.conf.py
++++ b/workspace/deploy/gunicorn.conf.py
+@@ -2,7 +2,7 @@
+ import os
+ 
+ bind = f"0.0.0.0:{os.environ.get('APP_PORT', '8000')}"
+-wsgi_app = "opsledger.wsgi:app"
++wsgi_app = "opsledger.wsgi:application"
+ workers = int(os.environ.get("GUNICORN_WORKERS", "2"))
+ timeout = 30
+ graceful_timeout = 20
+diff --git a/workspace/opsledger/settings.py b/workspace/opsledger/settings.py
+index b107e68..dcbaa1f 100644
+--- a/workspace/opsledger/settings.py
++++ b/workspace/opsledger/settings.py
+@@ -19,7 +19,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
+ DEBUG = env_bool("DJANGO_DEBUG", "0")
+ 
+ # 允许访问的主机名（逗号分隔）
+-ALLOWED_HOSTS = [h for h in os.environ.get("ALLOWED_HOSTS", "").split(",") if h]
++ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+ 
+ INSTALLED_APPS = [
+     "django.contrib.admin",

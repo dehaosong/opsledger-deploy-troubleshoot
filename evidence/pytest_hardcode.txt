@@ -1,0 +1,48 @@
+...........FF...........                                                 [100%]
+=================================== FAILURES ===================================
+_________________________ test_stats_matches_database __________________________
+
+app = {'base': 'http://127.0.0.1:43395', 'port': 43395, 'work': PosixPath('/tmp/pytest-of-user/pytest-12/opsledger_app0/workspace'), 'db': 'opsledger_v_23f59e321c', ...}
+
+    def test_stats_matches_database(app):
+        data = _stats(app)
+    
+        rows = dict(sql(app["db"], "SELECT status, count(*) FROM tickets_ticket GROUP BY status"))
+>       assert data["by_status"] == {
+            "open": rows.get("open", 0),
+            "in_progress": rows.get("in_progress", 0),
+            "closed": rows.get("closed", 0),
+        }
+E       AssertionError: assert {'open': 3, '..., 'closed': 2} == {'open': 3, '..., 'closed': 3}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'closed': 2} != {'closed': 3}
+E         Use -v to get more diff
+
+verifier/test_stats.py:17: AssertionError
+_________________ test_stats_change_after_new_ticket_is_closed _________________
+
+app = {'base': 'http://127.0.0.1:43395', 'port': 43395, 'work': PosixPath('/tmp/pytest-of-user/pytest-12/opsledger_app0/workspace'), 'db': 'opsledger_v_23f59e321c', ...}
+
+    def test_stats_change_after_new_ticket_is_closed(app):
+        before = _stats(app)
+        tech_id = sql(app["db"], "SELECT id FROM tickets_technician LIMIT 1")[0][0]
+    
+        status, _, body = http(
+            "POST",
+            app["base"] + "/api/tickets/",
+            payload={"title": "验收-统计-" + uuid.uuid4().hex[:6], "requester": "verifier", "priority": "normal", "technician_id": tech_id},
+        )
+        assert status == 201
+        ticket_id = json_body(body)["id"]
+    
+        mid = _stats(app)
+>       assert mid["by_status"]["open"] == before["by_status"]["open"] + 1
+E       assert 3 == (3 + 1)
+
+verifier/test_stats.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED verifier/test_stats.py::test_stats_matches_database - AssertionError: ...
+FAILED verifier/test_stats.py::test_stats_change_after_new_ticket_is_closed
+2 failed, 22 passed in 20.47s

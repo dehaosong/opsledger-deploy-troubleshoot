@@ -1,0 +1,524 @@
+.F.F.F.FFF.FFFFF.FF.FFFF                                                 [100%]
+=================================== FAILURES ===================================
+_____________________ test_migrations_in_sync_with_models ______________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_migrations_in_sync_with_models(app):
+        proc = subprocess.run(
+            [sys.executable, "manage.py", "makemigrations", "--check", "--dry-run"],
+            cwd=str(app["work"]),
+            env=app["env"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+>       assert proc.returncode == 0, "还有未生成的迁移：\n" + proc.stdout[-2000:] + proc.stderr[-2000:]
+E       AssertionError: 还有未生成的迁移：
+E         Migrations for 'tickets':
+E           tickets/migrations/0003_ticket_closed_at_ticket_resolution_note.py
+E             + Add field closed_at to ticket
+E             + Add field resolution_note to ticket
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/python3.12/bin/python3', 'manage.py', 'makemigrations', '--check', '--dry-run'], returnco...icket_resolution_note.py\n    + Add field closed_at to ticket\n    + Add field resolution_note to ticket\n", stderr='').returncode
+
+verifier/test_deploy.py:23: AssertionError
+________________________ test_existing_unit_tests_pass _________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_existing_unit_tests_pass(app):
+        """workspace 自带单测（manage.py test tickets）必须在修复后通过。"""
+        proc = subprocess.run(
+            [sys.executable, "manage.py", "test", "tickets", "--verbosity", "1"],
+            cwd=str(app["work"]),
+            env=app["env"],
+            capture_output=True,
+            text=True,
+            timeout=240,
+        )
+>       assert proc.returncode == 0, "既有单测未通过：\n" + (proc.stderr or proc.stdout)[-3000:]
+E       AssertionError: 既有单测未通过：
+E         /site-packages/django/test/client.py", line 676, in generic
+E             return self.request(**r)
+E                    ^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/test/client.py", line 1092, in request
+E             self.check_exception(response)
+E           File "/home/user/.local/lib/python3.12/site-packages/django/test/client.py", line 805, in check_exception
+E             raise exc_value
+E           File "/home/user/.local/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+E             response = get_response(request)
+E                        ^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/core/handlers/base.py", line 197, in _get_response
+E             response = wrapped_callback(request, *callback_args, **callback_kwargs)
+E                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace/tickets/views.py", line 232, in stats_summary
+E             ).aggregate(avg=Avg("duration"))
+E               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/models/query.py", line 606, in aggregate
+E             return self.query.chain().get_aggregation(self.db, kwargs)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/models/sql/query.py", line 616, in get_aggregation
+E             result = compiler.execute_sql(SINGLE)
+E                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/models/sql/compiler.py", line 1574, in execute_sql
+E             cursor.execute(sql, params)
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/backends/utils.py", line 79, in execute
+E             return self._execute_with_wrappers(
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/backends/utils.py", line 92, in _execute_with_wrappers
+E             return executor(sql, params, many, context)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/backends/utils.py", line 100, in _execute
+E             with self.db.wrap_database_errors:
+E                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/utils.py", line 91, in __exit__
+E             raise dj_exc_value.with_traceback(traceback) from exc_value
+E           File "/home/user/.local/lib/python3.12/site-packages/django/db/backends/utils.py", line 105, in _execute
+E             return self.cursor.execute(sql, params)
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           File "/home/user/.local/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+E             raise ex.with_traceback(None)
+E         django.db.utils.ProgrammingError: column tickets_ticket.closed_at does not exist
+E         LINE 1: SELECT AVG(("tickets_ticket"."closed_at" - "tickets_ticket"....
+E                             ^
+E         
+E         ----------------------------------------------------------------------
+E         Ran 4 tests in 0.089s
+E         
+E         FAILED (errors=3)
+E         Destroying test database for alias 'default'...
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/python3.12/bin/python3', 'manage.py', 'test', 'tickets', '--verbosity', '1'], returncode=...--------------------\nRan 4 tests in 0.089s\n\nFAILED (errors=3)\nDestroying test database for alias \'default\'...\n').returncode
+
+verifier/test_deploy.py:48: AssertionError
+_____________________ test_healthz_503_when_db_unreachable _____________________
+
+degraded = {'base': 'http://127.0.0.1:36981', 'port': 36981, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_degraded0/workspace'), 'log': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_degraded0/gunicorn_degraded.log'), ...}
+
+    def test_healthz_503_when_db_unreachable(degraded):
+        started = time.time()
+        status, _, body = http("GET", degraded["base"] + "/healthz", timeout=8)
+        elapsed = time.time() - started
+    
+>       assert status == 503, f"数据库不可达时 /healthz 应返回 503，实际 {status}"
+E       AssertionError: 数据库不可达时 /healthz 应返回 503，实际 200
+E       assert 200 == 503
+
+verifier/test_health.py:20: AssertionError
+__________________ test_seeded_closed_tickets_were_backfilled __________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_seeded_closed_tickets_were_backfilled(app):
+>       rows = sql(
+            app["db"],
+            "SELECT count(*), count(closed_at), bool_and(closed_at >= created_at) "
+            "FROM tickets_ticket WHERE status = 'closed'",
+        )[0]
+
+verifier/test_regression.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/conftest.py:147: in sql
+    cur = conn.execute(query, params or ())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [BAD] at 0x7fe158fcaa20>
+query = "SELECT count(*), count(closed_at), bool_and(closed_at >= created_at) FROM tickets_ticket WHERE status = 'closed'"
+params = (), prepare = None, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedColumn: column "closed_at" does not exist
+E           LINE 1: SELECT count(*), count(closed_at), bool_and(closed_at >= cre...
+E                                          ^
+
+/home/user/.local/lib/python3.12/site-packages/psycopg/connection.py:316: UndefinedColumn
+_____________ test_existing_tickets_not_modified_by_new_operations _____________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_existing_tickets_not_modified_by_new_operations(app):
+        query = (
+            "SELECT id, title, status, priority, requester, technician_id, created_at, updated_at "
+            "FROM tickets_ticket ORDER BY id LIMIT 8"
+        )
+        before = sql(app["db"], query)
+    
+        tech_id = sql(app["db"], "SELECT id FROM tickets_technician LIMIT 1")[0][0]
+        status, _, body = http(
+            "POST",
+            app["base"] + "/api/tickets/",
+            payload={"title": "回归-" + uuid.uuid4().hex[:6], "requester": "verifier", "technician_id": tech_id},
+        )
+>       assert status == 201
+E       assert 500 == 201
+
+verifier/test_regression.py:39: AssertionError
+_____________________ test_admin_css_served_in_production ______________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_admin_css_served_in_production(app):
+        status, headers, body = http("GET", app["base"] + "/static/admin/css/base.css")
+>       assert status == 200, f"生产模式下 /static/admin/css/base.css 应返回 200，实际 {status}"
+E       AssertionError: 生产模式下 /static/admin/css/base.css 应返回 200，实际 404
+E       assert 404 == 200
+
+verifier/test_static.py:8: AssertionError
+_________________________ test_stats_matches_database __________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_stats_matches_database(app):
+>       data = _stats(app)
+               ^^^^^^^^^^^
+
+verifier/test_stats.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def _stats(app):
+        status, _, body = http("GET", app["base"] + "/api/stats/summary/")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_stats.py:9: AssertionError
+_________________ test_stats_change_after_new_ticket_is_closed _________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_stats_change_after_new_ticket_is_closed(app):
+>       before = _stats(app)
+                 ^^^^^^^^^^^
+
+verifier/test_stats.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def _stats(app):
+        status, _, body = http("GET", app["base"] + "/api/stats/summary/")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_stats.py:9: AssertionError
+__________________________ test_list_matches_database __________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_list_matches_database(app):
+        status, _, body = http("GET", app["base"] + "/api/tickets/")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_tickets_functional.py:32: AssertionError
+______________________ test_filter_by_status_and_priority ______________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_filter_by_status_and_priority(app):
+        cases = [
+            ("status=open", "status = %s", ("open",)),
+            ("status=closed", "status = %s", ("closed",)),
+            ("status=in_progress", "status = %s", ("in_progress",)),
+            ("priority=high", "priority = %s", ("high",)),
+            ("status=open&priority=high", "status = %s AND priority = %s", ("open", "high")),
+            ("status=open&priority=low", "status = %s AND priority = %s", ("open", "low")),
+        ]
+        for qs, where, params in cases:
+            status, _, body = http("GET", f"{app['base']}/api/tickets/?{qs}&limit=100")
+>           assert status == 200, qs
+E           AssertionError: status=open
+E           assert 500 == 200
+
+verifier/test_tickets_functional.py:57: AssertionError
+__________________________ test_filter_by_technician ___________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_filter_by_technician(app):
+        tech_id = _tech_id(app, "刘敏")
+        status, _, body = http("GET", f"{app['base']}/api/tickets/?technician_id={tech_id}")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_tickets_functional.py:70: AssertionError
+____________________ test_pagination_slices_database_order _____________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_pagination_slices_database_order(app):
+        status, _, body = http("GET", app["base"] + "/api/tickets/?limit=3&offset=2")
+>       assert status == 200
+E       assert 500 == 200
+
+verifier/test_tickets_functional.py:99: AssertionError
+________________ test_create_ticket_persists_and_returns_detail ________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_create_ticket_persists_and_returns_detail(app):
+        tech_id = _tech_id(app, "陈建国")
+>       status, data, payload = _create(
+            app, title="验收-新建-" + uuid.uuid4().hex[:6], requester="验收员-甲", priority="high",
+            description="投影仪无画面", technician_id=tech_id,
+        )
+
+verifier/test_tickets_functional.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_tickets_functional.py:18: in _create
+    return status, json_body(body), payload
+                   ^^^^^^^^^^^^^^^
+verifier/conftest.py:68: in json_body
+    return json.loads(body_bytes.decode("utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fe15ab9c320>
+s = '\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+idx = 1
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 2 column 1 (char 1)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+________________ test_close_ticket_updates_database_and_events _________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_close_ticket_updates_database_and_events(app):
+>       _, created, _ = _create(app, technician_id=_tech_id(app, "刘敏"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+verifier/test_tickets_functional.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_tickets_functional.py:18: in _create
+    return status, json_body(body), payload
+                   ^^^^^^^^^^^^^^^
+verifier/conftest.py:68: in json_body
+    return json.loads(body_bytes.decode("utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fe15ab9c320>
+s = '\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+idx = 1
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 2 column 1 (char 1)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+________________________ test_close_requires_technician ________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_close_requires_technician(app):
+>       _, created, _ = _create(app)
+                        ^^^^^^^^^^^^
+
+verifier/test_tickets_functional.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_tickets_functional.py:18: in _create
+    return status, json_body(body), payload
+                   ^^^^^^^^^^^^^^^
+verifier/conftest.py:68: in json_body
+    return json.loads(body_bytes.decode("utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fe15ab9c320>
+s = '\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+idx = 1
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 2 column 1 (char 1)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+_________________________ test_close_note_length_limit _________________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_close_note_length_limit(app):
+>       _, created, _ = _create(app, technician_id=_tech_id(app, "赵天成"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+verifier/test_tickets_functional.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_tickets_functional.py:18: in _create
+    return status, json_body(body), payload
+                   ^^^^^^^^^^^^^^^
+verifier/conftest.py:68: in json_body
+    return json.loads(body_bytes.decode("utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fe15ab9c320>
+s = '\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+idx = 1
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 2 column 1 (char 1)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+____________________ test_detail_404_and_method_not_allowed ____________________
+
+app = {'base': 'http://127.0.0.1:51181', 'port': 51181, 'work': PosixPath('/tmp/pytest-of-user/pytest-11/opsledger_app0/workspace'), 'db': 'opsledger_v_f1a79eb028', ...}
+
+    def test_detail_404_and_method_not_allowed(app):
+>       status, body = _detail(app, 99999999)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+
+verifier/test_tickets_functional.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+verifier/test_tickets_functional.py:27: in _detail
+    return status, json_body(body)
+                   ^^^^^^^^^^^^^^^
+verifier/conftest.py:68: in json_body
+    return json.loads(body_bytes.decode("utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/python3.12/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fe15ab9c320>
+s = '\n<!doctype html>\n<html lang="en">\n<head>\n  <title>Server Error (500)</title>\n</head>\n<body>\n  <h1>Server Error (500)</h1><p></p>\n</body>\n</html>\n'
+idx = 1
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 2 column 1 (char 1)
+
+/opt/python3.12/lib/python3.12/json/decoder.py:356: JSONDecodeError
+=========================== short test summary info ============================
+FAILED verifier/test_deploy.py::test_migrations_in_sync_with_models - Asserti...
+FAILED verifier/test_deploy.py::test_existing_unit_tests_pass - AssertionErro...
+FAILED verifier/test_health.py::test_healthz_503_when_db_unreachable - Assert...
+FAILED verifier/test_regression.py::test_seeded_closed_tickets_were_backfilled
+FAILED verifier/test_regression.py::test_existing_tickets_not_modified_by_new_operations
+FAILED verifier/test_static.py::test_admin_css_served_in_production - Asserti...
+FAILED verifier/test_stats.py::test_stats_matches_database - assert 500 == 200
+FAILED verifier/test_stats.py::test_stats_change_after_new_ticket_is_closed
+FAILED verifier/test_tickets_functional.py::test_list_matches_database - asse...
+FAILED verifier/test_tickets_functional.py::test_filter_by_status_and_priority
+FAILED verifier/test_tickets_functional.py::test_filter_by_technician - asser...
+FAILED verifier/test_tickets_functional.py::test_pagination_slices_database_order
+FAILED verifier/test_tickets_functional.py::test_create_ticket_persists_and_returns_detail
+FAILED verifier/test_tickets_functional.py::test_close_ticket_updates_database_and_events
+FAILED verifier/test_tickets_functional.py::test_close_requires_technician - ...
+FAILED verifier/test_tickets_functional.py::test_close_note_length_limit - js...
+FAILED verifier/test_tickets_functional.py::test_detail_404_and_method_not_allowed
+17 failed, 7 passed in 18.02s
